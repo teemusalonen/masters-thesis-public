@@ -1,0 +1,25 @@
+services:
+  springboot:
+    image: springboot
+    # volumes:
+    #   - ./:/app
+    ports:
+      - "9090:9090"
+    restart: "unless-stopped"
+    depends_on:
+      - mongo
+  mongo:
+    container_name: mongo-springboot
+    environment:
+      - MONGO_INITDB_AUTH=false
+    # This is used in measurement setup
+    image: l33tlamer/mongodb-without-avx:latest
+    # This is not used due to limitations in the testing setup SUT machine
+    # image: mongo:latest
+    volumes:
+      - mongo_volume:/data/db:rw
+    ports:
+      - 27017:27017
+
+volumes:
+  mongo_volume:

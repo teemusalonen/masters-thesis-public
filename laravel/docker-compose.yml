@@ -1,0 +1,38 @@
+services:
+    laravel:
+        image: laravel
+        restart: "unless-stopped"
+        environment:
+            - DB_HOST=mongo
+            - PHP_MEMORY_LIMIT=2048M
+        depends_on:
+            - mongo
+        expose:
+            - "9000"
+    mongo:
+        container_name: mongo-laravel
+        environment:
+            - MONGO_INITDB_AUTH=false
+        image: l33tlamer/mongodb-without-avx:latest
+        # This is not used due to limitations in the testing setup SUT machine
+        # image: mongo:latest
+        volumes:
+            - mongo_volume:/data/db:rw
+        ports:
+            - 27017:27017
+
+    nginx:
+        image: nginx:latest
+        container_name: nginx-laravel
+        restart: unless-stopped
+        ports:
+            - "9090:80"  # Nginx will serve Laravel on port 9090
+        volumes:
+            - .:/var/www
+            - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+            - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+        depends_on:
+            - laravel
+
+volumes:
+    mongo_volume:

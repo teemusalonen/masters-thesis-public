@@ -1,0 +1,33 @@
+services:
+  gin:
+    image: techagnostic-api
+    volumes:
+      - ./:/app
+    ports:
+      - "9090:9090"
+    restart: "unless-stopped"
+    depends_on:
+      - mongo
+
+  mongo:
+    container_name: techagnostic-mongo
+    # Used in the measurement setup
+    # image: l33tlamer/mongodb-without-avx:latest
+    # This is not used due to limitations in the testing setup SUT machine
+    image: mongo:latest
+    volumes:
+      - mongo_volume:/data/db:rw
+    ports:
+      - 27017:27017
+
+  redis:
+    container_name: techagnostic-redis
+    image: redis:latest
+    volumes:
+      - redis_volume:/data:rw # Correct directory for Redis data
+    ports:
+      - 6379:6379
+
+volumes:
+  mongo_volume:
+  redis_volume:
